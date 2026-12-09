@@ -1,0 +1,7 @@
+# For tools/index_benchmark.py and tools/index_report.py (goal 1, index analysis)
+PyMySQL==1.2.4
+# PyMySQL needs it to log in to MySQL 8's default caching_sha2_password over TCP
+cryptography==51.0.1
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2

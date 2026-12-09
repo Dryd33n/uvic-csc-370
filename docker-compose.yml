@@ -5,6 +5,10 @@ services:
   db:
     image: mysql:8.0
     container_name: papertrade-db
+    # For tools that connect over TCP, e.g. tools/index_benchmark.py. Localhost only,
+    # and 3307 so it doesn't clash with a local MySQL on 3306.
+    ports:
+      - "127.0.0.1:3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
     volumes:

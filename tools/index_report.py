@@ -10,7 +10,7 @@ correction is recomputed over the 13 before/after tests only.
 
 Usage: python3 tools/index_report.py "docs/Index Analysis/data"
 Writes into that folder: fig_forest.pdf, fig_box.pdf, table_*.tex, plan_*.txt, macros.tex.
-Needs: numpy, matplotlib.
+Needs: pip install -r tools/requirements-analysis.txt
 """
 
 import csv

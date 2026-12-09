@@ -21,10 +21,13 @@ Design
   * Results of every read workload are hashed and must match across
     configurations: the index may change speed, never answers.
 
-Usage (MySQL 8.0 reachable over a Unix socket, database already loaded):
-  python3 tools/index_benchmark.py --socket ~/csc370-bench/mysql.sock \
-      --out "docs/Index Analysis/data"
-Needs: pymysql, numpy, scipy, matplotlib.
+Usage (database already loaded with ddl.sql, a seed and views.sql):
+  Docker (docker compose up -d --wait publishes MySQL on 127.0.0.1:3307):
+    py tools/index_benchmark.py --out "docs/Index Analysis/data"
+  A local server over a Unix socket:
+    python3 tools/index_benchmark.py --socket ~/csc370-bench/mysql.sock \
+        --out "docs/Index Analysis/data"
+Needs: pip install -r tools/requirements-analysis.txt
 """
 
 import argparse
@@ -121,9 +124,12 @@ PORTFOLIO_HOLDINGS_SQL = "SELECT * FROM v_holdings WHERE portfolio_id = %s"
 BATCH = 200  # point lookups / inserts per timed sample
 
 
-def connect(sock):
-    return pymysql.connect(unix_socket=sock, user="root", database="stock_trading",
-                           autocommit=True)
+def connect(a):
+    if a.socket:
+        return pymysql.connect(unix_socket=a.socket, user="root", database="stock_trading",
+                               autocommit=True)
+    return pymysql.connect(host=a.host, port=a.port, user="root", password=a.password,
+                           database="stock_trading", autocommit=True)
 
 
 def set_config(cur, key):
@@ -161,7 +167,10 @@ def handler_delta(cur, fn):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--socket", required=True)
+    ap.add_argument("--socket", help="Unix socket of a local server; overrides --host and --port")
+    ap.add_argument("--host", default="127.0.0.1", help="default: 127.0.0.1 (Docker)")
+    ap.add_argument("--port", type=int, default=3307, help="default: 3307, the port docker-compose.yml publishes")
+    ap.add_argument("--password", default="rootpassword", help="root password (default: Docker's)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--rounds", type=int, default=24)
     ap.add_argument("--reps", type=int, default=2)
@@ -171,7 +180,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     rng = random.Random(a.seed)
 
-    conn = connect(a.socket)
+    conn = connect(a)
     cur = conn.cursor()
     cur.execute("SELECT VERSION()")
     version = cur.fetchone()[0]
