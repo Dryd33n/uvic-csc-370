@@ -78,6 +78,13 @@ jobs:
             echo "Notice: sql/queries.sql not found. Skipping queries test."
           fi
 
+      - name: Test Q7 Rewrites
+        run: |
+          # The three versions of Q7; tools/bench_q7.py compares their rows and timings
+          echo "Executing sql/q7_rewrites.sql..."
+          mysql -h 127.0.0.1 -P 3306 -u root -prootpassword project_db < sql/q7_rewrites.sql
+          echo "Q7 rewrites executed successfully!"
+
   lint-docs:
     name: Lint Documentation & Markdown
     runs-on: ubuntu-latest

@@ -1,6 +1,7 @@
 -- Goal D queries for the stock_trading schema
 --   Run after ddl.sql and seed.sql. Read-only: nothing here changes the data.
 --   Q1, Q3-Q6, Q8, Q10 and Q11 are written; the rest are still outlines.
+--   Q7 is written three ways in sql/q7_rewrites.sql (final sprint, query rewriting).
 --   The written queries use the views in sql/views.sql, so run that first
 --   (Docker and CI load it after the seed).
 --   CI runs this file, so it must stay valid SQL.
@@ -144,8 +145,10 @@ ORDER BY u.name;
 -- For each user, the single stock with the highest market value, summing
 -- shares of the same ticker across their portfolios: name, ticker, shares,
 -- market value.
--- Top-1 per group: ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY
--- market value DESC) in a subquery/CTE, keep row number 1.
+-- Written three ways in sql/q7_rewrites.sql: correlated subquery, join with
+-- GROUP BY and ROW_NUMBER() window. tools/bench_q7.py checks that they return
+-- the same rows and times them; the window version is fastest (see
+-- docs/Query Rewriting/).
 
 -- -----------------------------------------------------
 -- Q8: Holdings never go negative (C.7.8)
