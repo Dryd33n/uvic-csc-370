@@ -160,7 +160,10 @@ CREATE TABLE `transaction` (
         ON DELETE RESTRICT,
     -- Index: the C.7.8 sell check and v_holdings look trades up by (portfolio_id, ticker).
     -- Its leading column also serves fk_transaction_portfolio.
-    INDEX `idx_transaction_portfolio_ticker` (`portfolio_id`, `ticker`),
+    -- Covering: transaction_type, quantity and price are the only other columns those
+    -- reads need, so they are answered from the index without touching the table rows.
+    -- See docs/Index Analysis/index-analysis.pdf.
+    INDEX `idx_transaction_portfolio_ticker` (`portfolio_id`, `ticker`, `transaction_type`, `quantity`, `price`),
     -- C.7.3
     CONSTRAINT `chk_transaction_quantity` CHECK (`quantity` > 0),
     -- C.7.4

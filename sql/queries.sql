@@ -282,7 +282,8 @@ ORDER BY trades DESC;
 -- -----------------------------------------------------
 -- trg_transaction_before_insert sums a portfolio's trades in one ticker before
 -- every sell. This is the same lookup. Expected: type = ref, key =
--- idx_transaction_portfolio_ticker, ref = const,const (both columns used).
+-- idx_transaction_portfolio_ticker, ref = const,const (both columns used),
+-- Extra = Using index (covering: no table rows are read).
 EXPLAIN SELECT COALESCE(SUM(IF(t.transaction_type = 'buy', t.quantity, -t.quantity)), 0)
 FROM `transaction` AS t
 WHERE t.portfolio_id = 1

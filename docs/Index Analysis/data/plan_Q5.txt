@@ -1,0 +1,22 @@
+-- Before: InnoDB FK index (portfolio_id)
+-> Filter: (u.cash_balance <> ((100000.00 - coalesce(l.spent,0)) + coalesce(l.received,0)))  (cost=28442 rows=176400) (actual time=58.5..58.5 rows=0 loops=1)
+    -> Nested loop left join  (cost=28442 rows=176400) (actual time=58..58.4 rows=420 loops=1)
+        -> Table scan on u  (cost=43 rows=420) (actual time=0.0202..0.112 rows=420 loops=1)
+        -> Index lookup on l using <auto_key0> (user_id=u.user_id)  (cost=19556..19581 rows=102) (actual time=0.138..0.139 rows=0.995 loops=420)
+            -> Materialize  (cost=19556..19556 rows=420) (actual time=58..58 rows=418 loops=1)
+                -> Group aggregate: sum((case when (t.transaction_type = 'buy') then round((t.quantity * t.price),2) end)), sum((case when (t.transaction_type = 'sell') then round((t.quantity * t.price),2) end))  (cost=19514 rows=420) (actual time=0.169..57.6 rows=418 loops=1)
+                    -> Nested loop inner join  (cost=15210 rows=43036) (actual time=0.0889..46.4 rows=41671 loops=1)
+                        -> Covering index scan on p using uq_portfolio_user_name  (cost=147 rows=1459) (actual time=0.0397..0.301 rows=1459 loops=1)
+                        -> Index lookup on t using idx_transaction_portfolio_ticker (portfolio_id=p.portfolio_id)  (cost=7.38 rows=29.5) (actual time=0.0214..0.0298 rows=28.6 loops=1459)
+
+-- After: covering index
+-> Filter: (u.cash_balance <> ((100000.00 - coalesce(l.spent,0)) + coalesce(l.received,0)))  (cost=28347 rows=176400) (actual time=30.2..30.2 rows=0 loops=1)
+    -> Nested loop left join  (cost=28347 rows=176400) (actual time=29.7..30.1 rows=420 loops=1)
+        -> Table scan on u  (cost=43 rows=420) (actual time=0.0247..0.131 rows=420 loops=1)
+        -> Index lookup on l using <auto_key0> (user_id=u.user_id)  (cost=9162..9187 rows=102) (actual time=0.071..0.0712 rows=0.995 loops=420)
+            -> Materialize  (cost=9162..9162 rows=420) (actual time=29.6..29.6 rows=418 loops=1)
+                -> Group aggregate: sum((case when (t.transaction_type = 'buy') then round((t.quantity * t.price),2) end)), sum((case when (t.transaction_type = 'sell') then round((t.quantity * t.price),2) end))  (cost=9120 rows=420) (actual time=0.0832..29.2 rows=418 loops=1)
+                    -> Nested loop inner join  (cost=4854 rows=42656) (actual time=0.0585..16.7 rows=41671 loops=1)
+                        -> Covering index scan on p using uq_portfolio_user_name  (cost=147 rows=1459) (actual time=0.0455..0.326 rows=1459 loops=1)
+                        -> Covering index lookup on t using idx_transaction_portfolio_ticker (portfolio_id=p.portfolio_id)  (cost=0.304 rows=29.2) (actual time=0.00544..0.00931 rows=28.6 loops=1459)
+
