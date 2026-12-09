@@ -4,15 +4,15 @@ This project used generative AI tools from Anthropic: Claude (claude.ai) and Cla
 
 ## Summary
 
-| Part of the project                               | AI's role                                                                 | Our role                                                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Seed generator (`tools/`) and `seed.sql`          | Built the entire Python seed generator (CLI and TUI), which writes `seed.sql` | Defined the schema, constraints and triggers the data had to satisfy; chose the generator options; verified the data |
-| `README.md`                                       | Drafted the run instructions and file map                                 | Reviewed the steps and wrote the AI citation section ourselves                                                        |
-| `sprints/goal-d-draft.md`                         | Drafted the next-sprint plan for goal D, including an SQL sketch          | Chose the goal, reviewed the reasoning, will fill in the competency, and will do the actual 4NF work next sprint      |
-| `docs/lossless-join.md`, `sql/lossless_check.sql` | Helped draft the goal B write-up and the join-back SQL                    | Chose the three decompositions and the FDs, checked every chase step by hand, ran the SQL, picked the competency      |
-| `docs/dependency-preservation.md`                 | Helped draft the goal C per-FD list and the BCNF vs 3NF watchlist example | Picked the FDs and the one-list rule, ran the SQL sketch, picked the competency, will decide BCNF vs 3NF              |
-| `docs/normalization.md`                           | Drafted the per-table FD list and BCNF check for the 4 implemented tables | Chose the FDs from our requirements, verified every determinant is a superkey, will redo after goal A's minimal cover |
-| Documents (`.md`, `.tex`, `.pdf`)                 | Wrote the Markdown and LaTeX documents, and the PDFs built from them      | Checked each document against our SQL files and schema                                                                |
+| Part of the project                               | AI's role                                                                     | Our role                                                                                                              |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Seed generator (`tools/`) and `seed.sql`          | Built the entire Python seed generator (CLI and TUI), which writes `seed.sql` | Defined the schema, constraints and triggers the data had to satisfy; chose the generator options; verified the data  |
+| `README.md`                                       | Drafted the run instructions and file map                                     | Reviewed the steps and wrote the AI citation section ourselves                                                        |
+| `sprints/goal-d-draft.md`                         | Drafted the next-sprint plan for goal D, including an SQL sketch              | Chose the goal, reviewed the reasoning, will fill in the competency, and will do the actual 4NF work next sprint      |
+| `docs/lossless-join.md`, `sql/lossless_check.sql` | Helped draft the goal B write-up and the join-back SQL                        | Chose the three decompositions and the FDs, checked every chase step by hand, ran the SQL, picked the competency      |
+| `docs/dependency-preservation.md`                 | Helped draft the goal C per-FD list and the BCNF vs 3NF watchlist example     | Picked the FDs and the one-list rule, ran the SQL sketch, picked the competency, will decide BCNF vs 3NF              |
+| `docs/normalization.md`                           | Drafted the per-table FD list and BCNF check for the 4 implemented tables     | Chose the FDs from our requirements, verified every determinant is a superkey, will redo after goal A's minimal cover |
+| Documents (`.md`, `.tex`, `.pdf`)                 | Wrote the Markdown and LaTeX documents, and the PDFs built from them          | Checked each document against our SQL files and schema                                                                |
 
 Our design work was done by the team without AI: the requirements, the ERD design and the relational schema (`ddl.sql`). Claude Code wrote the documents that present this work, including the ERD document in `docs/ERD/` (see [Documents](#documents-markdown-and-latex)).
 
@@ -71,6 +71,19 @@ Our design work was done by the team without AI: the requirements, the ERD desig
   - why MySQL picks a poor join order for the GROUP BY version
   - why the window function does the least work
   - why the gap between versions shrinks with more data
+
+### Final sprint goal 2: join algorithms (`sql/join_algorithms.sql`, `docs/Join Algorithms/`)
+
+- **What AI did:** Claude:
+  - Wrote `sql/join_algorithms.sql`: Q1 and Q3 with the views expanded, a checksum check and the hints that force each algorithm
+  - Checked the goal owner's hand estimates
+  - Edited: `docs/Join Algorithms/README.md`, spelling and fact checking,
+
+- **How we checked it:**
+  - The goal owner worked out the hand estimates on paper from the T and B values; Claude's arithmetic matched them.
+  - Part 1 of the SQL file shows each expanded query returns the same row count and checksum as the original in `queries.sql`.
+  - Each `EXPLAIN ANALYZE` plan shows the forced algorithm: an index lookup, `Inner hash join` or a table scan with `loops=10221`.
+  - The goal owner ran the file 5 times on his own machine; the measured times in the README are the medians of those runs.
 
 ### Documents (Markdown and LaTeX)
 
