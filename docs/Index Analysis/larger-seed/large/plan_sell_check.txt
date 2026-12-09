@@ -1,0 +1,9 @@
+-- Before: InnoDB FK index (portfolio_id)
+-> Aggregate: sum(if((t.transaction_type = 'buy'),t.quantity,-(t.quantity)))  (cost=67 rows=1) (actual time=0.201..0.201 rows=1 loops=1)
+    -> Filter: (t.ticker = 'KO')  (cost=63 rows=39.9) (actual time=0.0687..0.197 rows=31 loops=1)
+        -> Index lookup on t using idx_transaction_portfolio_ticker (portfolio_id=184)  (cost=63 rows=236) (actual time=0.0675..0.188 rows=236 loops=1)
+
+-- After: covering index
+-> Aggregate: sum(if((t.transaction_type = 'buy'),t.quantity,-(t.quantity)))  (cost=6.99 rows=1) (actual time=0.0135..0.0136 rows=1 loops=1)
+    -> Covering index lookup on t using idx_transaction_portfolio_ticker (portfolio_id=184, ticker='KO')  (cost=3.89 rows=31) (actual time=0.00842..0.0101 rows=31 loops=1)
+

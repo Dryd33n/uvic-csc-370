@@ -1,0 +1,15 @@
+-- Before: InnoDB FK index (portfolio_id)
+-> Table scan on v_holdings  (cost=2.5..2.5 rows=0) (actual time=27.5..28.1 rows=10221 loops=1)
+    -> Materialize  (cost=0..0 rows=0) (actual time=27.5..27.5 rows=10221 loops=1)
+        -> Filter: (shares > 0)  (actual time=24..25.6 rows=10221 loops=1)
+            -> Table scan on <temporary>  (actual time=24..24.9 rows=11806 loops=1)
+                -> Aggregate using temporary table  (actual time=24..24 rows=11806 loops=1)
+                    -> Table scan on t  (cost=4274 rows=42338) (actual time=0.193..5.1 rows=41671 loops=1)
+
+-- After: covering index
+-> Table scan on v_holdings  (cost=9700..9851 rows=11919) (actual time=16.5..17.1 rows=10221 loops=1)
+    -> Materialize  (cost=9700..9700 rows=11919) (actual time=16.5..16.5 rows=10221 loops=1)
+        -> Filter: (shares > 0)  (cost=8508 rows=11919) (actual time=0.185..14.5 rows=10221 loops=1)
+            -> Group aggregate: sum((case when (t.transaction_type = 'buy') then t.quantity end)), sum((case when (t.transaction_type = 'buy') then (t.quantity * t.price) end)), sum((case when (t.transaction_type = 'buy') then t.quantity else -(t.quantity) end))  (cost=8508 rows=11919) (actual time=0.184..14 rows=11806 loops=1)
+                -> Covering index scan on t using idx_transaction_portfolio_ticker  (cost=4274 rows=42338) (actual time=0.182..4.79 rows=41671 loops=1)
+

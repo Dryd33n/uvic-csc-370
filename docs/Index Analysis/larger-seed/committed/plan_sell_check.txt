@@ -1,0 +1,11 @@
+-- Before: InnoDB FK index (portfolio_id)
+-> Aggregate: sum(if((t.transaction_type = 'buy'),t.quantity,-(t.quantity)))  (cost=5.62 rows=1) (actual time=0.462..0.462 rows=1 loops=1)
+    -> Filter: ((t.ticker = 'COST') and (t.portfolio_id = 241))  (cost=5.32 rows=3) (actual time=0.0163..0.461 rows=4 loops=1)
+        -> Intersect rows sorted by row ID  (cost=5.32 rows=3.18) (actual time=0.0159..0.46 rows=4 loops=1)
+            -> Index range scan on t using idx_transaction_portfolio_ticker over (portfolio_id = 241)  (cost=0.262 rows=50) (actual time=0.00629..0.0125 rows=50 loops=1)
+            -> Index range scan on t using fk_transaction_stock over (ticker = 'COST')  (cost=4.01 rows=2692) (actual time=0.00425..0.376 rows=2643 loops=1)
+
+-- After: covering index
+-> Aggregate: sum(if((t.transaction_type = 'buy'),t.quantity,-(t.quantity)))  (cost=1.06 rows=1) (actual time=0.00529..0.00533 rows=1 loops=1)
+    -> Covering index lookup on t using idx_transaction_portfolio_ticker (portfolio_id=241, ticker='COST')  (cost=0.656 rows=4) (actual time=0.00333..0.00388 rows=4 loops=1)
+

@@ -32,7 +32,7 @@ Besides keys, foreign keys and `CHECK`s, the database enforces the trading rules
 | [Minimal Basis and FD Projection](docs/Minimal%20Basis%20and%20FD%20Projection/fd-projection.pdf) | Goal B: minimal basis, FD projection, dependency preservation | Old 4-table schema |
 | [Lossless Join Proof](docs/Lossless%20Join%20Proof/losslessjoin.pdf) | Goal B: decomposition of the universal relation and the chase test | Old 4-table schema |
 | [Seed generator guide](tools/README.md) | How to generate `sql/seed.sql` | Current |
-| [Index Analysis](docs/Index%20Analysis/index-analysis.pdf) | Final sprint, goal 1: a covering index on `transaction`, measured before and after on 13 workloads with paired statistical tests | Current |
+| [Index Analysis](docs/Index%20Analysis/index-analysis.pdf) | Final sprint, goal 1: a covering index on `transaction`, measured before and after on 13 workloads with paired statistical tests; [the same benchmark at 41,671 and 207,637 trades](docs/Index%20Analysis/larger-seed/README.md) | Current |
 | [Join Algorithms](docs/Join%20Algorithms/README.md) | Final sprint, goal 2: hand cost estimates of five join algorithms for Q1 and Q3, next to measured times | Current |
 | [Query Rewriting](docs/Query%20Rewriting/README.md) | Final sprint, goal 3: Q7 written three ways, checked to return the same rows, timed at 41,671 and 207,637 trades ([results](docs/Query%20Rewriting/results.md)) | Current |
 | [Sprint reports](sprints/) | Sprint planning and reports | |
@@ -154,11 +154,11 @@ py -m pip install -r tools/requirements-analysis.txt
 Then, with the Docker database running (it listens on `127.0.0.1:3307` for these tools):
 
 ```
-py tools/index_benchmark.py --out "docs/Index Analysis/data"    # about 6 minutes; add --rounds 3 for a quick check
+py tools/index_benchmark.py --out "docs/Index Analysis/data"    # about 3 minutes; add --rounds 3 for a quick check
 py tools/index_report.py "docs/Index Analysis/data"
 ```
 
-This replaces the committed results in that folder; give another `--out` folder to keep them. The benchmark switches the index with `ALTER TABLE` as it runs and puts the covering index back at the end. Every read workload must return the same rows under all three indexes. For a local MySQL server, pass `--socket <path>` instead.
+This replaces the committed results in that folder; give another `--out` folder to keep them. The benchmark switches the index with `ALTER TABLE` as it runs and puts the covering index back at the end. Every read workload must return the same rows under all three indexes. For a local MySQL server, pass `--socket <path>` instead. [docs/Index Analysis/larger-seed](docs/Index%20Analysis/larger-seed/README.md) has the same benchmark at both data sizes, with the commands to run it.
 
 ### 8. Compare join algorithms (goal 2)
 
