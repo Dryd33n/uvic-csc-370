@@ -12,8 +12,9 @@ This project used generative AI tools from Anthropic: Claude (claude.ai) and Cla
 | `docs/lossless-join.md`, `sql/lossless_check.sql` | Helped draft the goal B write-up and the join-back SQL                    | Chose the three decompositions and the FDs, checked every chase step by hand, ran the SQL, picked the competency      |
 | `docs/dependency-preservation.md`                 | Helped draft the goal C per-FD list and the BCNF vs 3NF watchlist example | Picked the FDs and the one-list rule, ran the SQL sketch, picked the competency, will decide BCNF vs 3NF              |
 | `docs/normalization.md`                           | Drafted the per-table FD list and BCNF check for the 4 implemented tables | Chose the FDs from our requirements, verified every determinant is a superkey, will redo after goal A's minimal cover |
+| Documents (`.md`, `.tex`, `.pdf`)                 | Wrote the Markdown and LaTeX documents, and the PDFs built from them      | Checked each document against our SQL files and schema                                                                |
 
-Our design work was done by the team without AI: the requirements, the ERD, the relational schema (`ddl.sql`).
+Our design work was done by the team without AI: the requirements, the ERD design and the relational schema (`ddl.sql`). Claude Code wrote the documents that present this work, including the ERD document in `docs/ERD/` (see [Documents](#documents-markdown-and-latex)).
 
 ## Details
 
@@ -52,6 +53,33 @@ Our design work was done by the team without AI: the requirements, the ERD, the 
 - **What AI did:** Muse drafted the per-table FD list, candidate keys and BCNF check for the 4 tables in `sql/ddl.sql` (user, stock, transaction, holds), plus the "chose not to store" case (total position value in holds) and the known-limitations section.
 - **How we checked it:** The goal 2 owner verified each FD and key against `sql/ddl.sql`, checked that every determinant is a superkey, and confirmed the doc matches the implemented schema. The doc will be redone if goal A's minimal cover comes out different.
 - **Why this does not undermine our learning:** The FDs and the schema design are the team's own; the draft only organized them into the per-table BCNF check. The goal 2 owner can explain every table, FD and design decision, and presents this as evidence in the video.
+
+### Final sprint goal 3: query rewriting (`sql/q7_rewrites.sql`, `tools/bench_q7.py`, `docs/Query Rewriting/`)
+
+- **What AI did:** Claude Code wrote all of this goal's files:
+  - Q7, each user's largest holding, three ways in `sql/q7_rewrites.sql`: a correlated subquery, a join with GROUP BY and a window function.
+  - `tools/bench_q7.py`, which checks that the three return the same rows and times them at two data sizes.
+  - The analysis in `docs/Query Rewriting/README.md`: how MySQL runs each version, hand cost estimates and why the gap shrinks with more data.
+  - `docs/Query Rewriting/results.md` and `docs/Query Rewriting/plans/`, which are that script's output.
+  - Smaller edits: the Q7 pointer in `sql/queries.sql`, section 7 and the document row in `README.md`, and the CI step that runs `sql/q7_rewrites.sql`.
+- **How we checked it:**
+  - The script compares the SHA-256 of each version's rows at both data sizes (41,671 and 207,637 trades). It also runs a test where one user's two largest holdings tie, inside a transaction that is rolled back. All three versions matched every time.
+  - CI runs `sql/q7_rewrites.sql` on every push.
+  - Claude Code checked the times and plan line numbers quoted in the analysis against `results.md` and the saved plans.
+- **Why this does not undermine our learning:** The competency for this goal is analysing query algorithms: reading query plans, estimating their cost and explaining measured differences. The goal owner presents that analysis in the video and has to explain it without AI help:
+  - why the correlated subquery runs once per row
+  - why MySQL picks a poor join order for the GROUP BY version
+  - why the window function does the least work
+  - why the gap between versions shrinks with more data
+
+### Documents (Markdown and LaTeX)
+
+- **What AI did:** Claude Code wrote the project's documents:
+  - Markdown: `README.md`, `tools/README.md`, `docs/Schemata Overview/schemata.md`, `docs/Query Rewriting/README.md` and `results.md`, and the sprint reports in `sprints/` (`project_kick_off-report.md`, `pko-report-draft.md`, `sprint_1-report.md` and `spring_2-report.md`).
+  - LaTeX, and the PDFs built from it: the ERD (`docs/ERD/`), the candidate keys (`docs/Candidate Keys/`), the lossless-join proof (`docs/Lossless Join Proof/`), the minimal basis and FD projection (`docs/Minimal Basis and FD Projection/`) and the relational algebra constraints (`docs/Relational Algebra Constraints/`).
+  - The README and the query rewriting documents also have their own entries above.
+- **How we checked it:** The team read each document and checked that it matches our SQL files and schema.
+- **Why this does not undermine our learning:** Writing Markdown and LaTeX is not a course competency. What we are assessed on is what these documents present: the ERD, keys, functional dependencies, proofs and constraints. The owner of each goal can explain the content of their document without AI help.
 
 ## Our commitment
 
