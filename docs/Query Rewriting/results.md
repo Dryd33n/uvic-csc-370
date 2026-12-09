@@ -26,12 +26,12 @@ Milliseconds per run: median of 30 runs after one warm-up run, with the fastest 
 
 | Version | committed (41,671 trades) | large (207,637 trades) |
 |---------|------:|------:|
-| Q7a correlated subquery | 45.1 (42.6–51.3) | 142.8 (138.6–179.1) |
-| Q7b join with GROUP BY | 40.0 (37.0–53.6) | 134.1 (131.1–173.0) |
-| Q7c window function | 36.9 (35.2–41.6) | 132.6 (129.2–168.4) |
+| Q7a correlated subquery | 32.7 (32.3–35.9) | 83.8 (82.4–90.1) |
+| Q7b join with GROUP BY | 27.3 (27.0–31.7) | 77.4 (76.6–81.4) |
+| Q7c window function | 25.7 (25.2–28.5) | 75.5 (74.1–83.0) |
 
-- **committed:** fastest is Q7c (window function); Q7b takes 1.08× as long; Q7a takes 1.22× as long.
-- **large:** fastest is Q7c (window function); Q7b takes 1.01× as long; Q7a takes 1.08× as long.
+- **committed:** fastest is Q7c (window function); Q7b takes 1.06× as long; Q7a takes 1.27× as long.
+- **large:** fastest is Q7c (window function); Q7b takes 1.03× as long; Q7a takes 1.11× as long.
 
 ## Where the time goes (EXPLAIN ANALYZE)
 
@@ -39,6 +39,6 @@ Median of 30 EXPLAIN ANALYZE runs of each version: the total time, and the part 
 
 | Version | committed: total / user_position / rest (ms) | large: total / user_position / rest (ms) |
 |---------|------:|------:|
-| Q7a correlated subquery | 52.8 / 38.2 / 14.6 | 158.5 / 142.5 / 16.0 |
-| Q7b join with GROUP BY | 48.3 / 40.9 / 7.4 | 149.0 / 141.0 / 8.0 |
-| Q7c window function | 40.8 / 37.5 / 3.3 | 146.0 / 142.0 / 4.0 |
+| Q7a correlated subquery | 41.2 / 27.9 / 13.3 | 99.3 / 84.0 / 15.4 |
+| Q7b join with GROUP BY | 33.8 / 27.3 / 6.5 | 90.5 / 83.4 / 7.1 |
+| Q7c window function | 30.2 / 27.2 / 3.1 | 86.5 / 82.9 / 3.5 |
